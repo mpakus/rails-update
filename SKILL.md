@@ -93,9 +93,11 @@ crossed transition and record unexecuted checkpoints honestly. Do not force
 intermediate production deployments or invent historical test passes.
 
 Keep the existing `config.load_defaults` and deliberate overrides during the
-version change. New defaults, cache/cookie formats, queue/storage replacements,
-and business behavior need their own tested changes. Do not introduce a new
-application stack merely because a generator recommends it.
+version change where supported; record required compatibility exceptions.
+New defaults, cache/cookie formats, queue/storage replacements, and business
+behavior need their own tested changes. When these settings or mixed-version
+processes are involved, read [framework defaults and shared formats](references/framework-defaults.md).
+Do not introduce a new application stack merely because a generator recommends it.
 Old defaults do not restore removed APIs, classic autoloading or old gem behavior.
 
 Update only the named gems needed for the checkpoint. Review transitive changes,

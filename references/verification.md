@@ -155,6 +155,7 @@ See [Ruby 4 regression recipes](ruby-4.md) for library/process/HTTP checks to ad
 | Gate | Minimum useful evidence | Easily missed failure |
 | --- | --- | --- |
 | Runtime/dependencies | Actual runtime matches declarations; frozen production install followed by fresh precompile/worker processes | Developer gems conceal dependencies; install-only Bundler settings disappear at service startup |
+| Defaults/shared formats | [Effective settings and format checks](framework-defaults.md): old/target readers and writers, cookie rewrites, cache expiry and rollback | Unsupported legacy setting, old server rejects rewritten cookies, cache fallback silently returns misses |
 | Cold boot/loading | Fresh process in every supported environment; eager load and first request; reload if supported | Initializer order, config acronyms, lazy Warden strategies, boot-time DB writes |
 | Routes/API | Compare names/verbs/paths and request behavior; auth, errors, JSON structure, metadata, pagination and content types | Removed custom actions, changed route helpers, keyword-only serializer, accidentally public docs |
 | Models/data | Stored-value round trips, callbacks, enums, validation conditions, soft-delete/restore and association resolution | Blank/draft states become invalid; old serialized rows stop loading |
@@ -276,6 +277,9 @@ locally while promotion remains blocked by external acceptance checks.
   and payloads. Rolling back an image does not undo destructive migrations or
   recover deleted history. Prefer compatible additive changes and a reviewed
   forward fix; never auto-run irreversible database rollback.
+- For defaults, cookies and caches, use the [format rollout checks](framework-defaults.md).
+  Record activation separately from runtime deployment, including fallback-reader
+  removal and any cache namespace's cold-start impact.
 - For non-null storage metadata or incompatible queue formats, document exact
   producer/consumer ordering. Stop old writers before an incompatible schema
   change; account for delayed and retry jobs before removing old readers. Restoring

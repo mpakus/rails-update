@@ -17,6 +17,7 @@ new mechanism and a behavioral check.
 | Jobs, reports and files | [Old serialized jobs](queued-jobs.md), Active Storage schema/callbacks, renderer state, binaries, cron |
 | Authentication and I18n | First-request authentication, SAML, stored sessions, reloadable translation models |
 | Tests and delivery | Coverage boot, DatabaseCleaner/thread visibility, shard load order, seeds, missing gates |
+| [Framework defaults and shared formats](framework-defaults.md) | Effective overrides, unsupported old settings, cookie rotation, cache overlap and rollback |
 | [Ruby 3.4 → 4.0](ruby-4.md) | CGI/bundled gems, process APIs, Ractors, HTTP headers, reflection, JIT and rollback specs |
 
 ## Runtime and dependencies
@@ -220,6 +221,15 @@ necessarily make every existing `belongs_to` required. Preserve intentional
 optional associations and separately verify uniqueness case sensitivity with
 the real adapter/collation; changed validator defaults can alter legacy behavior.
 
+**Attribute aliases.** In [Rails 7.2](https://guides.rubyonrails.org/upgrading_ruby_on_rails.html#alias-attribute-now-bypasses-custom-methods-on-the-original-attribute),
+`alias_attribute` bypasses custom methods on the original attribute. Inspect
+aliases whose original reader/writer normalizes, masks or transforms values.
+Test both names, writes followed by reload, and real serializer/form consumers.
+A method alias or delegation may preserve custom behavior, but does not replace
+the [attribute alias's query support](https://api.rubyonrails.org/classes/ActiveRecord/AttributeMethods/ClassMethods.html#method-i-alias_attribute).
+Check alias-based queries, predicates and dirty tracking before choosing a repair;
+do not mass-replace attribute aliases with `alias_method`.
+
 **Ransack and SQL sorting.** Inspect all searchable/sortable models, associations,
 custom ransackers and `auth_object` usage. Derive explicit allowlists from real
 forms/API filters and existing role rules. A base-class return of
@@ -251,6 +261,17 @@ and absence of side effects for a second tenant. Do not automatically retrofit a
 different tenancy architecture during a runtime upgrade.
 
 ## Forms and rendering
+
+**HTTP types and button verbs.** Audit equality checks against request/response
+`content_type`: parameters such as charset can be part of the header. Use
+[`request.media_type`](https://api.rubyonrails.org/classes/ActionDispatch/Request.html#method-i-media_type)
+or [`response.media_type`](https://api.rubyonrails.org/classes/ActionDispatch/Response.html#method-i-media_type)
+when only the MIME type is intended; retain full-header assertions where charset
+or parameters are contractual. Exercise JSON, multipart and download consumers.
+For [`button_to`](https://api.rubyonrails.org/classes/ActionView/Helpers/UrlHelper.html#method-i-button_to)
+with a model URL, inspect the inferred verb for persisted and new records. Specify
+`method:` for a custom action when required by its route; test the rendered form's
+action/hidden method and actual request instead of changing routes to fit the helper.
 
 **Error objects.** Replace `errors[:field] << message` with
 `errors.add(:field, message)`: mutating the returned messages array may leave the
@@ -431,6 +452,24 @@ the deployed environment. Do not replace translation or any external integration
 with a silent pass-through value just to make boot/tests pass.
 
 ## Tests and delivery
+
+**Exception handling and test adapters.** When crossing Rails 7.1, review
+[`config.action_dispatch.show_exceptions`](https://guides.rubyonrails.org/configuring.html#config-action-dispatch-show-exceptions):
+`:none` raises, `:rescuable` renders configured rescue responses, and `:all`
+renders all errors. Preserve the intended test contract when replacing legacy
+booleans. Test a known missing record and an unexpected application error through
+middleware; do not convert a regression into an accepted 500 response to pass a spec.
+
+Rails 7.2 [consistently honors the configured job adapter in tests](https://guides.rubyonrails.org/upgrading_ruby_on_rails.html#all-tests-now-respect-the-active-job-queue-adapter-config).
+Inspect the effective adapter for each affected test class. Use `:test` where the
+test relies on enqueue assertions, and keep real-backend checks isolated and
+explicit. [`perform_enqueued_jobs`](https://api.rubyonrails.org/classes/ActiveJob/TestHelper.html#method-i-perform_enqueued_jobs)
+can merely yield its block with a non-test adapter; a passing block does not prove
+job execution. Verify the job's observable effect and restore per-test changes.
+
+For Rails 7.1+ Minitest, inspect [`test:prepare` hooks](https://guides.rubyonrails.org/upgrading_ruby_on_rails.html#bin-rails-test-now-runs-test-prepare-task).
+Full `bin/rails test` and single-file runs can execute different prerequisites.
+Reproduce CI's invocation when diagnosing missing builds or preparation failures.
 
 **Worker and scheduler launchers.** Reproduce the deployed command and Bundler
 environment in a disposable environment. A scheduler that loads Active Support

@@ -42,6 +42,20 @@ For each check use passed, failed, blocked, not run, or not applicable with a re
 | --- | --- | --- | --- | --- | --- |
 | Actual caller | Reproduction | Regression, pre-existing, risk, or unknown | Smallest confirmed change | Revision, command and result | Owner / next action |
 
+## Framework defaults and format decisions
+
+Use this ledger when defaults or shared formats are relevant; follow the
+[defaults and rollout guide](framework-defaults.md). Record effective values per
+environment and process, with secrets excluded.
+
+| Setting / format | Effective baseline → target | Decision / reason | Behavioral evidence | Activation and rollback condition |
+| --- | --- | --- | --- | --- |
+| Relevant setting | Include override location and supported values | Retained, required, deferred, or activated | Exact revision/config and check | Owner, process ordering and removal condition |
+
+For each shared format, record old-write/target-read and target-write/old-read
+results using the real deployment versions. Include expiry, rewrite behavior and
+any namespace separation; a new-runtime round trip proves neither direction.
+
 ## Final verification and rollout
 
 Use the [verification matrix](verification.md#check-matrix) as the starting point.

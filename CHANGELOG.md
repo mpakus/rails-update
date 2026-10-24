@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### Added
+
+- Framework-defaults decision ledger, staged activation, cookie rotation and
+  cache reader/writer checks for deployment overlap and rollback.
+- Regression guidance for attribute aliases, HTTP media types and button verbs,
+  request exception handling, configured job adapters and test preparation hooks.
+
+### Clarified
+
+- Preserve existing settings only where supported by the target. Historical
+  cache format recipes must be checked against the selected Rails implementation.
+
 ## 1.1.0 — 2026-10-23
 
 ### Added

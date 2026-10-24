@@ -26,6 +26,7 @@ rails-update/
 ├── references/
 │   ├── compatibility.md         # Conditional compatibility patterns
 │   ├── multi-major.md           # Rails 5 to 8 transition and deployment checks
+│   ├── framework-defaults.md    # Defaults activation, cookies and cache overlap
 │   ├── upgrade-record.md        # Checkpoint, dependency and evidence template
 │   ├── verification.md          # Test, data preservation and release gates
 │   ├── queued-jobs.md           # Old payloads, mail readers and queue cutover

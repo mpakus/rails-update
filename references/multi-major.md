@@ -51,11 +51,15 @@ when applicable target or rollout checks remain unverified.
 
 ## Separate runtime compatibility from framework defaults
 
-Keep the original `config.load_defaults` and deliberate overrides during the
-runtime change. Record association requiredness, session storage, job adapter,
-serialization and asset choices explicitly. Later defaults activation is a
-separate behavior change, as described in the
+Keep supported original defaults and deliberate overrides during the runtime
+change; document any required compatibility exception. Record association
+requiredness, session storage, job adapter, serialization and asset choices
+explicitly. Later defaults activation is a separate behavior change, as described in the
 [Rails defaults guidance](https://guides.rubyonrails.org/upgrading_ruby_on_rails.html#configure-framework-defaults).
+Use [framework defaults and shared formats](framework-defaults.md) for the
+activation ledger, cookie rotations and cache reader/writer checks on the actual
+deployment pair. Historical intermediate-version settings may be unsupported
+on the final target.
 
 `config.load_defaults 5.2` does **not** make Rails 8 behave like Rails 5 in every
 respect. Removed methods, changed dependency APIs and loader requirements still
