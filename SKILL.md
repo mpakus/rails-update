@@ -2,7 +2,7 @@
 name: rails-update
 license: MIT
 metadata:
-  version: '1.1.0'
+  version: '1.2.0'
   author: 'Renat "MpaK" Ibragimov'
   author_url: https://aomega.co
 description: >-
@@ -73,6 +73,11 @@ API, supported Ruby matrix, packaging and existing test task. Mark Rails-only
 checks inapplicable with evidence; do not add Rails structure.
 
 ## 2. Choose testable checkpoints
+
+For a security patch or advisory-driven update, read
+[security patches](references/security-patches.md) before resolving dependencies.
+It covers advisory applicability, coupled dependencies, runtime pins and native
+policy checks even when the Ruby/Rails minor series stays unchanged.
 
 For upgrades spanning multiple Rails major versions, a direct target request, or
 an audit of a large combined upgrade commit, first read

@@ -11,6 +11,7 @@ new mechanism and a behavioral check.
 | Area | Search for / symptom |
 | --- | --- |
 | Runtime and dependencies | Runtime disagreement, Bundler configuration lifetime, dependency bounds, missing libraries, native builds |
+| [Security patches](security-patches.md) | Advisory applicability, coupled gem minimums, runtime pins, native policy and filename handling |
 | Removed APIs and loading | Keyword arguments, enums, autoloading, route fragments, framework monkey patches |
 | Persistence and search | Connection pools, deferred attribute types, migration paths, YAML/JSON, association requiredness, SQL |
 | Forms and rendering | Error objects, silent validation, [persisted form contracts](forms.md), strong parameters, format negotiation, mixed asset pipelines |
@@ -452,6 +453,18 @@ the deployed environment. Do not replace translation or any external integration
 with a silent pass-through value just to make boot/tests pass.
 
 ## Tests and delivery
+
+**Tooling fixtures after a dependency patch.** A temporary Gemfile testing the
+current application must select its framework version from the application's
+lockfile. Keep intentional historical compatibility fixtures pinned separately.
+Reproduce with only the locked gems available: a developer's old installed gem
+can conceal a fixture that fails on fresh CI. A wrong-key or syntax-error fixture
+must reach that failure, not stop earlier at dependency resolution.
+
+If a fixture changes `HOME` or its working directory, version-manager shims may
+select a different Ruby. Resolve the intended native executable first, put its
+directory ahead of shims for child commands, and assert the child's Ruby version.
+Keep the fixture's isolation intact; check other tooling runtimes against CI too.
 
 **Exception handling and test adapters.** When crossing Rails 7.1, review
 [`config.action_dispatch.show_exceptions`](https://guides.rubyonrails.org/configuring.html#config-action-dispatch-show-exceptions):

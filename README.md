@@ -5,8 +5,10 @@ Cursor, Claude Code and Codex. It includes conditional compatibility repairs,
 source-search recipes, behavioral verification and data/release safeguards.
 
 Source: [mpakus/rails-update](https://github.com/mpakus/rails-update).
-Version: **1.1.0** — see the [changelog](CHANGELOG.md) and
-[versioned release](https://github.com/mpakus/rails-update/releases/tag/v1.1.0).
+Working version: **1.2.0** — see the [changelog](CHANGELOG.md).
+This candidate is not yet published; install it from the local checkout.
+The previous [versioned release](https://github.com/mpakus/rails-update/releases/tag/v1.1.0)
+remains available.
 `SKILL.md`, `references/` and `scripts/` live at the repository root and form a
 self-contained skill, independent of any particular application.
 
@@ -25,6 +27,7 @@ rails-update/
 ├── SKILL.md                     # Agent instructions and reference links
 ├── references/
 │   ├── compatibility.md         # Conditional compatibility patterns
+│   ├── security-patches.md      # Advisory scope, runtime pins and native policies
 │   ├── multi-major.md           # Rails 5 to 8 transition and deployment checks
 │   ├── framework-defaults.md    # Defaults activation, cookies and cache overlap
 │   ├── upgrade-record.md        # Checkpoint, dependency and evidence template
@@ -67,10 +70,10 @@ of `mpakus/rails-update`. No npm package is required. See the official
 [Skills CLI documentation](https://github.com/vercel-labs/skills#readme).
 
 The command above follows published `main`, not uncommitted local changes.
-To install the immutable 1.1.0 release instead:
+After version 1.2.0 is published, install its immutable tag with:
 
 ```sh
-npx skills@latest add https://github.com/mpakus/rails-update/tree/v1.1.0 \
+npx skills@latest add https://github.com/mpakus/rails-update/tree/v1.2.0 \
   --skill rails-update -a cursor -a claude-code -a codex
 ```
 

@@ -2,8 +2,18 @@
 
 ## Unreleased
 
+## 1.2.0 — 2026-11-09
+
 ### Added
 
+- Security-patch workflow covering the complete advisory release, effective
+  exposure, patched version floors, coupled gems and per-platform lockfiles.
+- Active Storage checks for ImageMagick policy enforcement, filename/content-type
+  handling, custom framework overrides and deployment-specific remediation.
+- Ruby patch pin inventory, installer/build-index diagnosis and precise attribution
+  of regex fixes to their first patched release.
+- Fresh-bundle tooling fixtures and native-interpreter checks when tests change
+  `HOME`, so local gem caches and version-manager shims cannot hide CI failures.
 - Framework-defaults decision ledger, staged activation, cookie rotation and
   cache reader/writer checks for deployment overlap and rollback.
 - Regression guidance for attribute aliases, HTTP media types and button verbs,
@@ -13,6 +23,8 @@
 
 - Preserve existing settings only where supported by the target. Historical
   cache format recipes must be checked against the selected Rails implementation.
+- Security patch installation, regression evidence, host policy verification and
+  incident remediation are separate outcomes. Helper CLIs and formats are unchanged.
 
 ## 1.1.0 — 2026-10-23
 
