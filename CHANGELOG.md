@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+## 1.3.0 — 2026-12-17
+
+### Added
+
+- A deployment and rollback rehearsal for overlapping releases, audit history,
+  signed attachments, cache invalidation and database copies. The upgrade record
+  now captures both read directions and the last safe point to switch back.
+- Form checks for pages opened before deployment, ordered checkbox values,
+  nested record identity, AJAX notices, redirects and session polling.
+- Worker checks for changed exception messages, repeated calls in one process,
+  ambiguous provider responses, CSV imports, failed batches and cron exit codes.
+  The handover covers shared Redis lists and locks alongside isolated job queues.
+- Failure probes for missing indexes, delayed migrations, decimal rounding,
+  cross-database callbacks, encrypted fields and attachment replacement.
+
+### Clarified
+
+- Compare the same failing cases on both runtimes before attributing a defect
+  to the upgrade. Record local checks and provider confirmation separately.
+  Helper CLIs and evidence formats are unchanged.
+
 ## 1.2.0 — 2026-11-09
 
 ### Added

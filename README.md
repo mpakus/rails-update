@@ -5,10 +5,11 @@ Cursor, Claude Code and Codex. It includes conditional compatibility repairs,
 source-search recipes, behavioral verification and data/release safeguards.
 
 Source: [mpakus/rails-update](https://github.com/mpakus/rails-update).
-Working version: **1.2.0** — see the [changelog](CHANGELOG.md).
-This candidate is not yet published; install it from the local checkout.
-The previous [versioned release](https://github.com/mpakus/rails-update/releases/tag/v1.1.0)
+The working version is **1.3.0**. See the [changelog](CHANGELOG.md) and
+[install this candidate locally](#install-from-a-local-checkout) until publication.
+The [v1.1.0 release](https://github.com/mpakus/rails-update/releases/tag/v1.1.0)
 remains available.
+
 `SKILL.md`, `references/` and `scripts/` live at the repository root and form a
 self-contained skill, independent of any particular application.
 
@@ -32,7 +33,8 @@ rails-update/
 │   ├── framework-defaults.md    # Defaults activation, cookies and cache overlap
 │   ├── upgrade-record.md        # Checkpoint, dependency and evidence template
 │   ├── verification.md          # Test, data preservation and release gates
-│   ├── queued-jobs.md           # Old payloads, mail readers and queue cutover
+│   ├── rollout-rehearsal.md     # Mixed versions, shared state and rollback
+│   ├── queued-jobs.md           # Old payloads, provider retries and scheduled jobs
 │   ├── ruby-4.md                # Ruby 4 checks and regression spec recipes
 │   └── forms.md                 # Form payload and persistence regression matrix
 ├── scripts/
@@ -70,10 +72,10 @@ of `mpakus/rails-update`. No npm package is required. See the official
 [Skills CLI documentation](https://github.com/vercel-labs/skills#readme).
 
 The command above follows published `main`, not uncommitted local changes.
-After version 1.2.0 is published, install its immutable tag with:
+After publication, this command pins the installation to version 1.3.0.
 
 ```sh
-npx skills@latest add https://github.com/mpakus/rails-update/tree/v1.2.0 \
+npx skills@latest add https://github.com/mpakus/rails-update/tree/v1.3.0 \
   --skill rails-update -a cursor -a claude-code -a codex
 ```
 
@@ -193,6 +195,19 @@ $rails-update Audit this Rails 5.2 to Rails 8 upgrade. Distinguish the committed
 version jump from locally tested checkpoints and deployed versions. Review every
 crossed Rails 6/7/8 boundary, preserve the existing framework defaults, and record
 missing evidence without downgrading my working checkout.
+```
+
+### Rehearse a rolling deployment
+
+Use the [rehearsal guide](references/rollout-rehearsal.md) to check what happens
+when requests, jobs and stored data cross versions.
+
+```text
+$rails-update Rehearse <old-sha> to <candidate-sha> and rollback in isolation.
+Submit a form opened before deployment, read new history with the old build,
+and fail a worker after simulated provider success. Check who can recover
+pending work and identify the last safe point to switch back. Report blocked
+checks without touching live data, schedules or providers.
 ```
 
 ### Verify the result and write a report

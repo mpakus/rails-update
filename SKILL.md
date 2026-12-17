@@ -2,15 +2,15 @@
 name: rails-update
 license: MIT
 metadata:
-  version: '1.2.0'
+  version: '1.3.0'
   author: 'Renat "MpaK" Ibragimov'
   author_url: https://aomega.co
 description: >-
-  Plan, implement, or audit Ruby and Ruby on Rails upgrades, including multi-major
-  jumps, dependency compatibility, removed APIs, hidden runtime regressions, data preservation,
-  test and container parity, and release readiness. Use for a runtime/framework
-  version change or failures caused by one. Supports Ruby-only applications and
-  existing Rails stacks; does not prescribe a rewrite or unrelated modernization.
+  Use when planning, implementing or auditing Ruby or Ruby on Rails upgrades,
+  including multi-major jumps, security patches, dependency conflicts, removed
+  APIs, hidden runtime regressions, data preservation, test and container parity,
+  mixed-version deployments and rollback readiness. Applies to Ruby-only apps
+  and existing Rails stacks.
 ---
 
 # Rails update
@@ -124,9 +124,9 @@ For any transition crossing Ruby 4.0, also read [Ruby 4 checks and regression sp
 including the opt-in gem requirement checker and changed library contracts.
 For apps with forms or nested records, read [form persistence checks](references/forms.md).
 Verify the rendered payload and reloaded data as well as the response.
-For persisted jobs or queued mail crossing Ruby/Rails versions, read
-[queued-job compatibility](references/queued-jobs.md); changing today's enqueue
-API does not repair yesterday's serialized payloads.
+For queued mail, workers, scheduled exports or provider integrations, read
+[jobs and retries](references/queued-jobs.md). Test retained payloads, decisions
+after failure and the effect of a second attempt.
 Search the whole mechanism, including controllers, concerns, helpers, components,
 templates, services, jobs, tasks, engines, initializers and tests. Use repository
 search or `rg`; use a reference index only if it is available and relevant.
@@ -170,9 +170,12 @@ backfill and fidelity checks. Unknown ownership is not permission to reassign or
 delete data. Existing retention rules are business contracts, not upgrade repairs.
 
 Exercise old persisted enum values, YAML/JSON, audit history, job payloads, signed
-data and attachment metadata under the new runtime. Test old/new process overlap
-where deployment permits it. Keep sensitive fixtures, tokens, keys and dumps out
-of source and evidence; report discovered secrets by path only.
+data and attachment metadata through their application readers. For rolling or
+parallel deployments, database moves or rollback to a previous build, use the
+[rollout rehearsal](references/rollout-rehearsal.md). Identify who can still
+write, which version can recover pending work and when switchback becomes unsafe.
+Keep sensitive fixtures, tokens, keys and dumps out of source and evidence.
+Report discovered secrets by path only.
 
 ## 5. Verify and report the actual result
 
@@ -184,9 +187,11 @@ Reproduce a failing shard's file set and load order as well as the full suite;
 global test state can hide failures when more files load. Verify supported
 database modes, deployed environment configs and fresh deployment processes
 separately from the default test environment.
-Inspect individual CI jobs on the tested SHA: an overall successful workflow may
-have skipped its tests. Separate an upgrade regression from a pre-existing defect
-revealed by the wider audit; do not copy business-rule changes into other apps.
+Inspect individual CI jobs on the tested SHA and review pending examples for
+untested behavior. Run the same failing case on the baseline and candidate with
+matching fixtures, flags and order when possible. Report pre-existing defects
+separately and leave attribution open when the baseline cannot be exercised.
+Keep unrelated business-rule changes out of compatibility repairs.
 
 For repeatable local evidence, use [scripts/verify_upgrade.rb](scripts/verify_upgrade.rb)
 with explicitly selected, reviewed commands, then [scripts/upgrade_report.rb](scripts/upgrade_report.rb)

@@ -15,10 +15,11 @@ new mechanism and a behavioral check.
 | Removed APIs and loading | Keyword arguments, enums, autoloading, route fragments, framework monkey patches |
 | Persistence and search | Connection pools, deferred attribute types, migration paths, YAML/JSON, association requiredness, SQL |
 | Forms and rendering | Error objects, silent validation, [persisted form contracts](forms.md), strong parameters, format negotiation, mixed asset pipelines |
-| Jobs, reports and files | [Old serialized jobs](queued-jobs.md), Active Storage schema/callbacks, renderer state, binaries, cron |
+| Jobs, reports and files | [Old jobs, provider retries and cron](queued-jobs.md), Active Storage schema/callbacks, renderer state, binaries |
 | Authentication and I18n | First-request authentication, SAML, stored sessions, reloadable translation models |
 | Tests and delivery | Coverage boot, DatabaseCleaner/thread visibility, shard load order, seeds, missing gates |
 | [Framework defaults and shared formats](framework-defaults.md) | Effective overrides, unsupported old settings, cookie rotation, cache overlap and rollback |
+| [Deployment rehearsal](rollout-rehearsal.md) | Parallel releases, old audit readers, signed links, Redis ownership and database switchback |
 | [Ruby 3.4 → 4.0](ruby-4.md) | CGI/bundled gems, process APIs, Ractors, HTTP headers, reflection, JIT and rollback specs |
 
 ## Runtime and dependencies
@@ -210,6 +211,11 @@ ciphertext fixture with the old library and fixed test-only keys, then decrypt
 under the new library. A new-library round trip misses legacy unreadability;
 never regenerate the old fixture with the new implementation.
 
+If a destroy callback reads encrypted fields, destroy a synthetic record by ID
+without reading its decrypted value first. A lazy accessor can fail on a frozen
+record and a rescued exception can hide skipped cleanup. Observe the expected
+request at the test transport and check the failure path.
+
 **Associations.** Inspect actual foreign keys, `class_name`, `inverse_of`, touch,
 nested attributes, validation conditions and `belongs_to_required_by_default`.
 Preserve the application's requiredness, including draft and conditional states.
@@ -349,8 +355,9 @@ rendered markup and behavior rather than asserting an exact formatting string.
 
 ## Jobs, reports and files
 
-For serialized mail, positional hashes or keyword-only job signatures, follow
-[queued-job compatibility](queued-jobs.md) before changing class names or arguments.
+For serialized mail, changed signatures, provider errors or long-running workers,
+follow [queued-job compatibility](queued-jobs.md). Check retry decisions and
+consecutive calls in the same process before attributing failures to the queue.
 
 **Standalone rendering.** Trace request → parameter builder → dispatcher → job →
 query → renderer → native tool → storage → authorized download. Background work
@@ -390,6 +397,13 @@ Active Storage's upload-after-commit callback even though the record exists.
 Check old signed transformation payloads, any `combine_options` compatibility,
 format-dependent variant keys and animated GIF frames. Variant regeneration is
 different from loss of originals; keep original keys and objects intact.
+
+In isolated storage, attempt to replace a fixture with invalid bytes, then fail
+upload and processing separately. Reload the parent, verify the previous file
+still downloads and inspect blob rows, stored objects and purge jobs. A database
+rollback cannot undo storage writes. For multi-file fields, establish append or
+replace semantics and test a second batch, blank submission and repeated direct
+upload ID. Check owner timestamps and downstream jobs after analysis finishes.
 
 If the old blob schema lacks `service_name`, map existing objects to their real
 configured service(s) before backfilling. Preserve blob/attachment IDs and object
@@ -472,6 +486,9 @@ Keep the fixture's isolation intact; check other tooling runtimes against CI too
 renders all errors. Preserve the intended test contract when replacing legacy
 booleans. Test a known missing record and an unexpected application error through
 middleware; do not convert a regression into an accepted 500 response to pass a spec.
+Send malformed JSON and invalid form encoding as raw bodies with production-like
+error rendering. Check the intended status and body, zero writes and error logs.
+An exception page that reparses the broken body can mask the original failure.
 
 Rails 7.2 [consistently honors the configured job adapter in tests](https://guides.rubyonrails.org/upgrading_ruby_on_rails.html#all-tests-now-respect-the-active-job-queue-adapter-config).
 Inspect the effective adapter for each affected test class. Use `:test` where the

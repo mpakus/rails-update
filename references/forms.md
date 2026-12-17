@@ -17,6 +17,36 @@ Keep request/model checks in the app's existing framework. Use a browser check
 where JavaScript builds the payload, changes forms, uploads files or handles errors.
 Do not replace these checks with a universal script that writes to an unknown DB.
 
+## Forms open during deployment
+
+1. Open the old editor and submit to the target with the same test session,
+   CSRF token, mounted path and submit button. Also test a fresh target page.
+   For URL-encoded requests, pass the ordered name/value pairs to
+   `URI.encode_www_form`. Converting them to a hash loses duplicate names.
+   For a scalar checkbox, compare the actual controls with this example.
+
+   | Browser action | Submitted pairs in order | Expected after reopening |
+   | --- | --- | --- |
+   | Clear | `enabled=0` | Off |
+   | Check | `enabled=0&enabled=1` | On |
+   | Save another section | No `enabled` key | Unchanged for a partial update |
+
+   Inspect the [helper's hidden field](https://api.rubyonrails.org/classes/ActionView/Helpers/FormHelper.html#method-i-checkbox)
+   before adding one. A scalar fallback inside an array can create extra rows.
+2. Compare decoded nested keys with permitted fields for each role. Exercise
+   save and send, including a forged hidden price, malformed row and invalid
+   sibling. Check the reloaded values and actual outbound content in a test
+   transport. Translate only verified legacy shapes. Reject ambiguous edits
+   visibly before sending stale data, and preserve valid edits for correction.
+3. Count requests, writes and notices separately. For AJAX rendering, expect
+   one confirmation now and none on the next unrelated GET in that session.
+   For redirects, expect it once at the destination, then gone. Check for
+   duplicate JS handlers. Use [`flash.now`](https://guides.rubyonrails.org/action_controller_overview.html#flash-keep-and-flash-now)
+   for the current render and regular flash for the redirect destination.
+   If a mounted dashboard polls in the background, interleave polls using
+   representative proxy headers. Verify the session survives and an invalid
+   CSRF token still fails without a write.
+
 ## Regression matrix
 
 | Contract | Cases | Assert |
@@ -24,6 +54,7 @@ Do not replace these checks with a universal script that writes to an unknown DB
 | Checkbox collections | Select, save, reopen, deselect one, clear all, submit unchanged | Exact persisted child IDs, no duplicates or phantom rows, correct checked state |
 | Omitted and empty fields | Absent key, explicit empty list/string, false/zero, partial update | Preserve absent fields where intended; clear only when the form/API contract requests it |
 | Nested records | Create, edit, `_destroy`, blank rejected row, invalid sibling | Correct identities, transaction behavior, visible errors and no unauthorized child changes |
+| Nested `has_one` | Existing, absent and stale child ID, same open page saved twice | Compare exact row IDs and counts. Use `update_only` only for intentional in-place edits, with ownership enforced |
 | Derived values | Create, repeated update, nested deletion, failed validation | Stored timestamps/status/totals after reload; no accidental overwrite or duplicate jobs |
 | Dates and times | Blank/placeholder, same-day, overnight, configured zone, DST boundary | Intended local date/time and persisted UTC instant; invalid input handled visibly |
 | Upload modal/sidebar | Open, upload, duplicate name, invalid file, edit/delete, reopen | Correct route and parent, storage metadata, visible success/error, permission-specific replacement behavior |

@@ -164,6 +164,7 @@ See [Ruby 4 regression recipes](ruby-4.md) for library/process/HTTP checks to ad
 | Forms/browser | [Form matrix](forms.md): submit real control names, reload parent/children; clear/update/delete, invalid requests, uploads and real JS | In-memory success with lost data, omitted fields erased, checkbox ghost rows, duplicate submissions |
 | Assets | Production compilation without live services where designed; fetch actual JS/CSS/font/image assets and verify expected code/widget | Colliding logical entrypoints, missing engine/vendor paths, unprocessed ERB, dev-server-only success |
 | Queues/schedules | [Old-runtime fixtures](queued-jobs.md) through the backend wrapper, mail delivery and retry/reserialization; harmless cron check | Removed mail class, positional hash rejected by keyword-only worker, scheduler disabled by build flag |
+| Integrations | [Replay failures](queued-jobs.md#retry-decisions-and-external-effects) and two consecutive calls in one process. Verify request, persisted status and remote effect separately | A timeout hides a successful create, changed exception text prevents retry, or a previous record leaks into a new request |
 | Reports/files | Request/job-to-download path; parse generated PDF/XLS/XLSX/ZIP; representative and empty totals; visual PDF check | Instance variables absent, wrong layout/format, parser accepts an empty artifact |
 | Native runtime | Execute PDF and image transformations inside final production architecture/image | Working macOS binary, missing image codec or incompatible OpenSSL in Linux |
 | Database | Every supported mode/pool; fresh schema and restored-copy migration; intended ledger, columns and stored-value fidelity | Unvisited legacy migration directory, shared search path, deferred types coerce stored values |
@@ -248,10 +249,31 @@ usually smaller than replacing them.
    and report it; do not infer tenant ownership. A representation-only schema
    change does not justify a migration or row repair.
 
+### Failure probes for changed adapters or schemas
+
+- **Recorded migration, missing structure.** Check the live catalog on the
+  intended pool for index uniqueness, expressions, predicates and validity.
+  Exercise a conflicting insert on disposable data. If hosts start in parallel,
+  test readiness with a required column present, arriving late and never arriving.
+  A bounded wait must fail closed before dependent web or worker processes start.
+- **Narrower decimal scale.** Compare raw source and target values, validation
+  and the final calculated amount. Try a small positive rate such as `0.0049`
+  and a representable control such as `0.01` when moving to two decimal places.
+  Reject a replacement midway and verify the old tiers, IDs and effective prices
+  survive. Test an exact decimal total and a one-cent discrepancy separately.
+- **Cross-database callbacks.** Reject the parent save after a nested edit,
+  then inspect each pool, stored files and queued work. [Active Record transactions](https://api.rubyonrails.org/classes/ActiveRecord/Transactions/ClassMethods.html)
+  cover one connection. On a successful child-only edit, check the parent's
+  cache key and rendered result too.
+
 ## Release and rollback
 
 Keep release actions within the user's authorization. Implementation can finish
 locally while promotion remains blocked by external acceptance checks.
+
+For overlapping versions, rollback to an earlier runtime or a database move,
+use the [rollout rehearsal](rollout-rehearsal.md). Identify the last safe point
+to switch back before any rehearsal that can write data or call a provider.
 
 - Require the intended full tests/security gates on the exact deployable revision.
   Recheck after merges, runtime patches and lockfile/base-image changes. Explain

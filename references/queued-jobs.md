@@ -1,8 +1,7 @@
-# Queued jobs across Ruby and Rails versions
+# Jobs and integrations across Ruby and Rails versions
 
-Read when an upgrade changes job classes, argument signatures, serializers or
-mail delivery. New enqueue specs and a green suite do not establish that jobs
-already stored by the previous runtime can execute.
+Read when an upgrade affects job payloads, mail, retries, scheduled work or
+provider integrations. Exercise existing jobs and the effects of running them.
 
 ## Capture the actual wire format
 
@@ -64,6 +63,52 @@ old contract rather than using truthiness to choose a default.
 | Failure and GlobalID | Intended exception handling and retry policy; deleted record behavior if relevant |
 | Cold boot/reload | Compatibility constants resolve under the application's loader |
 
+## Retry decisions and external effects
+
+Search for `error.message`, regex matchers, `rescue_from`, `retry_on`, `discard_on`
+and persisted failure states. Trigger the original error through the public
+entrypoint on both runtimes. Test the raw exception and its application wrapper,
+including each relevant feature flag state. Prefer a stable error code, class
+and cause chain where they identify the condition. If only text survives,
+constrain the fallback to the observed cases and test a near miss.
+
+| Probe in isolation | What to assert |
+| --- | --- |
+| Change the message on a `Net::OpenTimeout`, then give an unrelated exception the old text | Only the intended failure retries. Reload the status, attempt count and next run time against a fixed clock |
+| Trigger a delegation error for a missing mapping and for an unrelated association | A shorter message still reaches the right policy. Preserve the original cause even if reporting fails |
+| Run A, B, then updated A in one worker with distinct records or addresses | Each provider request and result belongs to that call. Check reused clients, memoized records, cache keys and stale line items |
+| Race two creates on separate connections. Separately fail a local line write after remote success | One remote creation, durable receipt, retry repairs missing links by stable IDs, no premature acknowledgement |
+| Lose the response after the provider accepts a write | Reconcile by idempotency key or verified lookup before retrying. An HTTP failure or ambiguous match cannot establish absence |
+
+Stub at the transport boundary and inspect actual requests. Separate local
+results from provider sandbox confirmation. A classifier fix affects future
+attempts. Inventory previously stranded failures separately and establish the
+prior effect before any authorized replay.
+
+## Imports through an upgraded SDK
+
+Exercise the actual client and middleware with synthetic HTTP responses. An SDK
+that normally decodes JSON may also return CSV or a plain-text pending notice.
+Compare writes for a valid file, a pending response, and HTTP 503 carrying the
+same valid file. Only the successful download should reach the importer.
+
+For required numeric fields, test a missing column, blank cell, nonnumeric
+text and a legitimate zero separately. Permissive conversions such as `to_f`
+can collapse these cases. Put a bad row after a good one and verify the intended
+rejection or partial-import policy, including preservation of previous values.
+
+## Scheduled exports
+
+Run a copy of each generated cron wrapper with a harmless command that exits
+`23`. Assert the failure is logged and the wrapper returns `23` even when logging
+succeeds. Check the success path too, without installing the schedule.
+
+For large jobs, compare output and resource use on the same fixture across
+multiple batches. Include duplicate IDs, scoped exclusions and a failure in a
+later batch. Verify exact membership, totals and global ranking where applicable.
+Inspect query count, repeated full ID lists, retained objects and peak RSS across
+repeated runs. One large process sample cannot establish a leak.
+
 ## Cutover and removal
 
 Choose between compatibility readers and an explicitly planned drain. A drain
@@ -75,5 +120,6 @@ unreviewed repair.
 
 Test the reverse direction when rollback can send new jobs to old workers. If
 that direction is incompatible, define worker/producer ordering and the recovery
-plan before release. Queue compatibility and storage-schema compatibility are
-separate cutover gates; see [release and rollback](verification.md#release-and-rollback).
+plan before release. For parallel deployments, shared Redis lists or scheduler
+changes, rehearse [queue and batch handover](rollout-rehearsal.md#queues-and-shared-batches)
+separately from [storage readiness](verification.md#release-and-rollback).

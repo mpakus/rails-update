@@ -52,9 +52,19 @@ environment and process, with secrets excluded.
 | --- | --- | --- | --- | --- |
 | Relevant setting | Include override location and supported values | Retained, required, deferred, or activated | Exact revision/config and check | Owner, process ordering and removal condition |
 
-For each shared format, record old-write/target-read and target-write/old-read
-results using the real deployment versions. Include expiry, rewrite behavior and
-any namespace separation; a new-runtime round trip proves neither direction.
+## Deployment rehearsal
+
+Use the [rollout rehearsal](rollout-rehearsal.md) for shared state. Record the
+deployed builds, expiry, rewrites, effective namespaces and any earlier writers.
+Replace this example with observed results or mark a direction untested.
+
+| Shared state | Old write → target read | Target write → rollback read | Stop condition and recovery |
+| --- | --- | --- | --- |
+| Audit changes | Open a historical change | Read a new change through the old history view | If timestamps fail, keep the compatible reader until the backport passes on affected rows |
+
+Record which process owns each schedule, how to reconcile uncertain external
+effects and the last safe point to switch back. Distinguish local transport
+tests from sandbox evidence on the release candidate.
 
 ## Final verification and rollout
 
